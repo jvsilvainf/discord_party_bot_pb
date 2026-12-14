@@ -1,0 +1,16 @@
+// Configuração usada pelo Cloudflare quando publica a partir do GitHub.
+// Ela substitui o que foi configurado no painel: mantenha o banco e o cron aqui.
+// Os secrets (DISCORD_TOKEN e DISCORD_PUBLIC_KEY) ficam só no painel e NUNCA neste repositório.
+{
+  "name": "dto-pt-bot",
+  "main": "worker.js",
+  // imagens dos cartões; o que não for arquivo daqui cai no worker.js
+  "assets": { "directory": "./imagens" },
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "d1_databases": [
+    { "binding": "DB", "database_name": "dto-pt", "database_id": "COLE_AQUI_O_ID_DO_SEU_BANCO" }
+  ],
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "observability": { "enabled": true }
+}

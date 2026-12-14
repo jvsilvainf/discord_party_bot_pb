@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs>
+  <radialGradient id="aura" gradientUnits="userSpaceOnUse" cx="256" cy="250" r="256">
+    <stop offset="0.3" stop-color="#4cc3ff" stop-opacity="0.34"/><stop offset="1" stop-color="#4cc3ff" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="nucleo" gradientUnits="userSpaceOnUse" cx="256" cy="214" r="230">
+    <stop offset="0" stop-color="#0c2a4c"/><stop offset="0.75" stop-color="#0a0b10"/><stop offset="1" stop-color="#07080c"/>
+  </radialGradient>
+  <linearGradient id="barra" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1e28"/><stop offset="0.5" stop-color="#0d0f15"/><stop offset="1" stop-color="#050608"/></linearGradient>
+  <linearGradient id="prata" gradientUnits="userSpaceOnUse" x1="0" y1="336" x2="0" y2="382">
+    <stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#e8ecf4"/><stop offset="0.52" stop-color="#aeb8c8"/><stop offset="1" stop-color="#e4f3ff"/>
+  </linearGradient>
+  <linearGradient id="fio" gradientUnits="userSpaceOnUse" x1="22" y1="0" x2="490" y2="0">
+    <stop offset="0" stop-color="#4cc3ff" stop-opacity="0"/><stop offset="0.5" stop-color="#4cc3ff"/><stop offset="1" stop-color="#4cc3ff" stop-opacity="0"/>
+  </linearGradient>
+  <pattern id="malha" width="24" height="41.6" patternUnits="userSpaceOnUse">
+    <path d="M12 0 L24 6.9 L24 20.8 L12 27.7 L0 20.8 L0 6.9 Z M12 27.7 L12 41.6" fill="none" stroke="#4cc3ff" stroke-opacity="0.13" stroke-width="1.2"/>
+  </pattern>
+  <filter id="fulgor" x="-80%" y="-80%" width="260%" height="260%">
+    <feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</defs>
+
+<circle cx="256" cy="250" r="256" fill="url(#aura)"/>
+<polygon points='96,196 30,150 96.0,229.0' fill='#6ea6d4' /><polygon points='96.0,229.0 30,150 56,232 96,262' fill='#122a47' /><path d='M96 196 L30 150 L56 232' fill='none' stroke='#4cc3ff' stroke-width='2.5' stroke-opacity='0.9'/><g transform='matrix(-1 0 0 1 512 0)'><polygon points='96,196 30,150 96.0,229.0' fill='#6ea6d4' /><polygon points='96.0,229.0 30,150 56,232 96,262' fill='#122a47' /><path d='M96 196 L30 150 L56 232' fill='none' stroke='#4cc3ff' stroke-width='2.5' stroke-opacity='0.9'/></g><polygon points='96,268 14,262 104.0,299.0' fill='#6ea6d4' /><polygon points='104.0,299.0 14,262 62,312 112,330' fill='#122a47' /><path d='M96 268 L14 262 L62 312' fill='none' stroke='#4cc3ff' stroke-width='2.5' stroke-opacity='0.9'/><g transform='matrix(-1 0 0 1 512 0)'><polygon points='96,268 14,262 104.0,299.0' fill='#6ea6d4' /><polygon points='104.0,299.0 14,262 62,312 112,330' fill='#122a47' /><path d='M96 268 L14 262 L62 312' fill='none' stroke='#4cc3ff' stroke-width='2.5' stroke-opacity='0.9'/></g>
+
+<polygon points="256.0,34.8 422.1,125.0 422.1,330.0 256.0,479.6 90.0,330.0 90.0,125.0" fill="#050508"/>
+<polygon points='256.0,40.0 418.0,128.0 401.8,140.2 256.0,61.0' fill='#6ea6d4' stroke='#6ea6d4' stroke-width='0.6'/><polygon points='418.0,128.0 418.0,328.0 401.8,320.2 401.8,140.2' fill='#2f5a85' stroke='#2f5a85' stroke-width='0.6'/><polygon points='418.0,328.0 256.0,474.0 256.0,451.6 401.8,320.2' fill='#122a47' stroke='#122a47' stroke-width='0.6'/><polygon points='256.0,474.0 94.0,328.0 110.2,320.2 256.0,451.6' fill='#2f5a85' stroke='#2f5a85' stroke-width='0.6'/><polygon points='94.0,328.0 94.0,128.0 110.2,140.2 110.2,320.2' fill='#6ea6d4' stroke='#6ea6d4' stroke-width='0.6'/><polygon points='94.0,128.0 256.0,40.0 256.0,61.0 110.2,140.2' fill='#e4f3ff' stroke='#e4f3ff' stroke-width='0.6'/>
+<polygon points="256.0,61.0 401.8,140.2 401.8,320.2 256.0,451.6 110.2,320.2 110.2,140.2" fill="url(#nucleo)"/>
+<polygon points="256.0,61.0 401.8,140.2 401.8,320.2 256.0,451.6 110.2,320.2 110.2,140.2" fill="url(#malha)"/>
+<polygon points="256.0,70.5 394.5,145.7 394.5,316.7 256.0,441.5 117.5,316.7 117.5,145.7" fill="none" stroke="#4cc3ff" stroke-width="2.5" filter="url(#fulgor)"/>
+
+<g transform='rotate(-9 178 215)'><polygon points='178,128 196,150 196,252 178,252' fill='#e4f3ff' /><polygon points='178,128 160,150 160,252 178,252' fill='#2f5a85' /><polygon points='146,252 210,252 200,266 156,266' fill='#6ea6d4' /><polygon points='170,266 186,266 184,296 172,296' fill='#122a47' /><polygon points='178,294 188,304 178,314 168,304' fill='#6ea6d4' /></g><g transform='matrix(-1 0 0 1 512 0)'><g transform='rotate(-9 178 215)'><polygon points='178,128 196,150 196,252 178,252' fill='#e4f3ff' /><polygon points='178,128 160,150 160,252 178,252' fill='#2f5a85' /><polygon points='146,252 210,252 200,266 156,266' fill='#6ea6d4' /><polygon points='170,266 186,266 184,296 172,296' fill='#122a47' /><polygon points='178,294 188,304 178,314 168,304' fill='#6ea6d4' /></g></g><polygon points='256,104 256,196 214,196' fill='#e4f3ff' /><polygon points='256,104 298,196 256,196' fill='#6ea6d4' /><polygon points='214,196 256,196 256,308' fill='#2f5a85' /><polygon points='256,196 298,196 256,308' fill='#122a47' /><path d='M256 104 L298 196 L256 308 L214 196 Z' fill='none' stroke='#4cc3ff' stroke-width='3'/>
+
+<polygon points="52,324 460,324 492,359 460,394 52,394 20,359" fill="#000" opacity="0.5" transform="translate(0 8)"/>
+<polygon points="52,324 460,324 492,359 460,394 52,394 20,359" fill="url(#barra)" stroke="#2f5a85" stroke-width="3"/>
+<path d="M22 325 L490 325 M22 393 L490 393" stroke="url(#fio)" stroke-width="3" fill="none"/>
+<path d="M44 346 L62 359 L44 372 M468 346 L450 359 L468 372" stroke="#4cc3ff" stroke-width="4" fill="none"/>
+<text x="262" y="383" text-anchor="middle" font-family="Bahnschrift,'Segoe UI',sans-serif" font-weight="700" font-size="68" letter-spacing="12" fill="url(#prata)">NORMAL</text>
+
+<polygon points='239.0,414 250.0,428 239.0,442 228.0,428' fill='#4cc3ff' filter='url(#fulgor)'/><polygon points='239.0,418 246.0,428 239.0,428' fill='#ffffff' opacity='0.75'/><polygon points='273.0,414 284.0,428 273.0,442 262.0,428' fill='#4cc3ff' filter='url(#fulgor)'/><polygon points='273.0,418 280.0,428 273.0,428' fill='#ffffff' opacity='0.75'/>
+</svg>
