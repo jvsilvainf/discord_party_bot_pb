@@ -74,6 +74,10 @@ As marcações ficam escondidas em **spoiler**: notificam do mesmo jeito, sem po
 | `/instalar` | Gerenciar servidor | Cria canais, cargos e painel. Pode ser rodado de novo sem duplicar. |
 | `/painel` | Gerenciar servidor | Publica o painel no canal atual. A opção `canal_das_pts` escolhe onde as PTs aparecem. |
 | `/pt` | Qualquer pessoa | Começa a montar uma PT. |
+| `/desinstalar` | Gerenciar servidor | Pede confirmação e desfaz o `/instalar`: apaga canais, salas, cargos e PTs. |
+
+O `/desinstalar` só apaga o que o bot criou. Os perfis dos jogadores ficam guardados, e painéis publicados com
+`/painel` em outros canais são apagados à mão. Para tirar o bot, depois é só removê-lo da lista de membros.
 
 Cada pessoa pode liderar até **3 PTs abertas**. Administradores e quem pode **Gerenciar mensagens** também
 gerenciam as PTs dos outros.

@@ -96,6 +96,7 @@ const COMANDOS = [
   },
   { name: "pt", description: "Montar uma PT para DG", contexts: [0] },
   { name: "instalar", description: "Cria os canais de PT e publica o painel", default_member_permissions: "32", contexts: [0] },
+  { name: "desinstalar", description: "Apaga os canais, cargos e PTs criados pelo bot", default_member_permissions: "32", contexts: [0] },
 ];
 
 // ================================= UTILIDADES =================================
@@ -386,7 +387,69 @@ async function instalar(env, i) {
     "INSERT INTO install (guild_id, category_id, panel_id) VALUES (?, ?, ?) ON CONFLICT (guild_id) DO UPDATE SET category_id = excluded.category_id, panel_id = excluded.panel_id",
   ).bind(guild, categoria.id, sala.id).run();
   await discord(env, "POST", `/channels/${sala.id}/messages`, painel(pts.id));
-  return responder(`### 🎉 Tudo pronto!\n🗺️ **Painel:** <#${sala.id}>\n⚔️ **PTs:** <#${pts.id}>\n🔔 **Cargos de alerta:** criados\n\nPode apagar os canais e painéis antigos.${aviso}`);
+  return responder(`### 🎉 Tudo pronto!\n🗺️ **Painel:** <#${sala.id}>\n⚔️ **PTs:** <#${pts.id}>\n🔔 **Cargos de alerta:** criados\n\nPara desfazer a instalação, use **/desinstalar**.${aviso}`);
+}
+
+// Desfaz o /instalar: canais, salas de voz, cargos e os dados do servidor.
+// Só apaga canais criados pelo bot. O perfil dos jogadores (nick, DGs, elogios) fica.
+async function desinstalar(env, i) {
+  const guild = i.guild_id;
+  const responder = async (texto) => {
+    const editada = await discord(env, "PATCH", `/webhooks/${i.application_id}/${i.token}/messages/@original`, { embeds: [caixa(texto)], allowed_mentions: SEM_PING });
+    // se o comando foi usado em um dos canais apagados, a resposta só chega por DM
+    if (!editada) await dm(env, i.member.user.id, texto);
+  };
+
+  const canais = await discord(env, "GET", `/guilds/${guild}/channels`);
+  const cargos = canais && (await discord(env, "GET", `/guilds/${guild}/roles`));
+  if (!cargos) return responder("### ⚠️ Não consegui ler o servidor\nNada foi apagado. Tente de novo em um minuto.");
+
+  const sala = await salaDe(env, guild);
+  const idCargos = Object.values(await cargosDe(env, guild));
+  const canalPts = await canalDasPts(env, guild, null);
+  const { results } = await env.DB.prepare("SELECT * FROM parties WHERE guild_id = ?").bind(guild).all();
+  const pts = results.map(deLinha);
+  if (!sala && !canalPts && !idCargos.length && !pts.length) return responder("### ✅ Não há nada para desinstalar");
+
+  const naCategoria = (c) => Boolean(sala) && c.parent_id === sala.category_id;
+  const doBot = canais.filter((c) =>
+    pts.some((p) => p.voz === c.id) || c.id === sala?.panel_id ||
+    (naCategoria(c) && (c.type === 2 ? c.name.startsWith("🔊 ") : c.id === canalPts || c.name === "pts" || c.name === "painel-pt")));
+  const apagados = new Set(doBot.map((c) => c.id));
+
+  // O plano grátis limita as chamadas por comando: o que sobrar fica para a próxima vez.
+  let saldo = 40;
+  let sobrou = false;
+  const apagar = async (rota) => {
+    if (saldo <= 0) return void (sobrou = true);
+    saldo--;
+    if (!(await discord(env, "DELETE", rota))) sobrou = true;
+  };
+
+  for (const c of doBot) await apagar(`/channels/${c.id}`);
+  for (const p of pts) {
+    // mensagens em canal apagado somem junto; só apaga uma a uma nos canais que ficam
+    const ids = apagados.has(p.channel_id) ? [] : [p.message_id, ...(p.msgs ?? [])].filter(Boolean);
+    if (ids.length > saldo) { sobrou = true; continue; }
+    saldo -= ids.length;
+    for (const id of ids) await apagarMensagem(env, p.channel_id, id);
+    await env.DB.prepare("DELETE FROM parties WHERE id = ?").bind(p.id).run();
+  }
+  for (const c of cargos) if (idCargos.includes(c.id)) await apagar(`/guilds/${guild}/roles/${c.id}`);
+
+  // a categoria só sai se não sobrar nada seu dentro dela
+  const categoria = canais.find((c) => c.id === sala?.category_id);
+  const outros = canais.filter((c) => naCategoria(c) && !apagados.has(c.id));
+  if (categoria && !outros.length && !sobrou) await apagar(`/channels/${categoria.id}`);
+
+  if (sobrou) {
+    return responder("### ⚠️ Desinstalação incompleta\nSobrou alguma coisa. Confira se o bot pode **Gerenciar canais** e **Gerenciar cargos** (com o cargo dele acima dos 9 de alerta) e use **/desinstalar** de novo.");
+  }
+  for (const tabela of ["alerts", "cargos", "install", "settings"]) {
+    await env.DB.prepare(`DELETE FROM ${tabela} WHERE guild_id = ?`).bind(guild).run();
+  }
+  const mantida = categoria && outros.length ? "\n\n📁 A categoria ficou porque há outros canais dentro dela." : "";
+  return responder(`### ✅ Desinstalado\nApaguei os canais, as salas de voz, os cargos de alerta e as PTs deste servidor.${mantida}\n\nPainéis publicados com **/painel** em outros canais precisam ser apagados à mão. Para tirar o bot, remova-o da lista de membros.`);
 }
 
 // Apaga o cartão, os avisos, a sala de voz e a PT do banco.
@@ -708,6 +771,12 @@ export async function tratar(i, env, ctx) {
       depois(instalar(env, i));
       return resposta(5, { flags: 64 }); // "pensando..." enquanto cria os canais
     }
+    if (i.data.name === "desinstalar") {
+      return privado(
+        "### ⚠️ Desinstalar o bot deste servidor?\nVou apagar os canais **painel-pt** e **pts** com as mensagens, as salas de voz, os 9 cargos de alerta e todas as PTs. **Não dá para desfazer.**",
+        [linha(botao("un:ok", "Sim, desinstalar", 4, "🗑️"), botao("un:no", "Cancelar", 2))],
+      );
+    }
     if (i.data.name !== "painel") return privado(...telaDG());
     const escolhido = i.data.options?.find((o) => o.name === "canal_das_pts")?.value;
     if (escolhido) {
@@ -780,6 +849,13 @@ export async function tratar(i, env, ctx) {
 
   // ---------- botões e menus ----------
   switch (acao) {
+    case "un": {
+      if (a !== "ok") return atualizar("### ✅ Cancelado\nNada foi apagado.");
+      // Gerenciar servidor ou Administrador
+      if ((BigInt(i.member.permissions ?? 0) & (32n | 8n)) === 0n) return alerta("Só quem pode **Gerenciar servidor** desinstala o bot.");
+      depois(desinstalar(env, i));
+      return atualizar("### 🕒 Desinstalando…");
+    }
     case "new":
       // vindo do painel/cartão abre uma tela privada nova
       return privado(...telaDG());
